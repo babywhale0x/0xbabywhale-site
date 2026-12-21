@@ -1,0 +1,8 @@
+# everything in a dot folder is local tooling, not part of the site
+.*/
+node_modules/
+# original pictures; the site uses the copies in src/img
+Assets/
+.mcp.json
+skills-lock.json
+.env*

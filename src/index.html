@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>0xbabywhale | Growth, AI video and web</title>
+<meta name="description" content="0xbabywhale is a Growth and Marketing Lead who also produces AI videos and video content, and builds websites and automations.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="0xbabywhale | Growth, AI video and web">
+<meta property="og:description" content="Growth and Marketing Lead who also produces AI videos and video content, and builds websites and automations.">
+<meta name="twitter:card" content="summary_large_image">
+<!--SHARE-->
+<meta name="theme-color" content="#04263F">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2304263F'/%3E%3Cpath d='M16 27c0-6-1-9-4-11-4 0-8-3-9-9 6 0 10 2 13 6 3-4 7-6 13-6-1 6-5 9-9 9-3 2-4 5-4 11z' fill='%233ED6D0'/%3E%3C/svg%3E">
+<script>
+document.documentElement.dataset.theme = (function () { try { return localStorage.getItem("theme") } catch (e) {} })() || "dark";
+/* ===== EDIT ME =====
+   email:    put an address between the quotes. An Email link appears in Contact, and "Book a project" uses it.
+   telegram: your full Telegram link.
+   works:    the Highlights carousel.   phones: the three phones in the AI video scene.   strip: the film strip in the Video content scene.
+     title, type: the two lines under a card.
+     post:   link to your post on X. Clicking the card opens the post in a pop-up.
+     src:    or a video file, like "videos/clip.mp4". It plays in the pop-up. If both are filled in, the X post is used.
+     image:  cover picture. Files in src/img are built into the page.
+     loop:   short silent clip that plays by itself on a phone or in the film strip.
+   Videos live in the "videos" folder next to index.html. Upload that folder together with index.html. */
+window.SITE = {
+  email: "0xbabywhale5000@gmail.com",
+  telegram: "https://t.me/Babywhale0x",
+  works: [
+    { title: "Football day", type: "AI ad for YupNup", post: "", src: "videos/yupnup-football.mp4", image: "img/w-football.webp" },
+    { title: "Every P2P trade", type: "AI ad for P2P.me", post: "https://x.com/0xBabywhale5/status/2121607313773498464", src: "", image: "img/w-trade.webp" },
+    { title: "Viva dish soap", type: "AI ad concept", post: "https://x.com/0xBabywhale5/status/2130671676883136847", src: "", image: "img/w-viva.webp" },
+    { title: "Gamdom", type: "Video content", post: "https://x.com/0xBabywhale5/status/2115091508290347324", src: "", image: "img/w-gamdom.webp" },
+    { title: "Trade your take", type: "AI ad for YupNup", post: "", src: "videos/yupnup-trade-your-take.mp4", image: "img/w-promo.webp" },
+    { title: "Get paid for being right", type: "Motion design for YupNup", post: "", src: "videos/yupnup-get-paid.mp4", image: "img/w-wiggle.webp" },
+    { title: "Save in dollars, pay in naira", type: "AI ad for P2P.me", post: "https://x.com/0xBabywhale5/status/2127028692207763626", src: "", image: "img/w-dollars.webp" },
+    { title: "Trade sports on Fliq", type: "UGC video for Fliq", post: "https://x.com/0xBabywhale5/status/1992937157380415895", src: "", image: "img/w-fliq.webp" },
+    { title: "Become a merchant", type: "Motion design for P2P.me", post: "https://x.com/0xBabywhale5/status/2134949705268269069", src: "", image: "img/w-merchant.webp" },
+    { title: "Unilag campus activation", type: "Activation event for P2P.me", post: "https://x.com/0xBabywhale5/status/2090719502480597314", src: "", image: "img/w-unilag.webp" },
+    { title: "Lagos web3 hangout", type: "Event film", post: "https://x.com/0xBabywhale5/status/2104493491912872231", src: "", image: "img/w-lagos.webp" },
+    { title: "Vibes With Verse, Lagos", type: "Event hosting", post: "https://x.com/0xBabywhale5/status/2066883479078351030", src: "", image: "img/w-verse.webp" }
+  ],
+  phones: [
+    { type: "AI ad for P2P.me", post: "https://x.com/0xBabywhale5/status/2127028692207763626", src: "", loop: "videos/phone-p2p-dollars.mp4" },
+    { type: "AI ad for YupNup", post: "", src: "videos/yupnup-football.mp4", loop: "videos/phone-yupnup-football.mp4" },
+    { type: "Viva dish soap", post: "https://x.com/0xBabywhale5/status/2130671676883136847", src: "", loop: "videos/phone-viva.mp4" }
+  ],
+  strip: [
+    { type: "YupNup", loop: "videos/strip-yupnup-1.mp4" },
+    { type: "Gamdom", loop: "videos/strip-gamdom.mp4" },
+    { type: "P2P.me", loop: "videos/strip-unilag-2.mp4" },
+    { type: "Fliq", loop: "videos/strip-fliq.mp4" },
+    { type: "YupNup", loop: "videos/strip-yupnup-2.mp4" },
+    { type: "P2P.me", loop: "videos/strip-unilag.mp4" },
+    { type: "Gamdom", loop: "videos/strip-gamdom.mp4" }
+  ]
+};
+</script>
+<style>
+/*FONTS*/
+/*CSS*/
+</style>
+</head>
+<body>
+<a class="skip" href="#services">Skip to services and experience</a>
+<header class="nav">
+  <a class="logo" href="#story" aria-label="0xbabywhale, back to top">0xbabywhale</a>
+  <nav class="links" aria-label="Main"><a href="#story" data-go="1">About</a><a href="#services">Services</a><a href="#highlights">Highlights</a><a href="#experience">Experience</a></nav>
+  <div class="navend">
+  <div class="navbtns"><a class="navbtn" href="https://x.com/0xBabywhale5" target="_blank" rel="noopener">X <span aria-hidden="true">↗</span></a><a class="navbtn" data-tg>Telegram <span aria-hidden="true">↗</span></a></div>
+  <button id="theme" type="button" aria-label="Switch to light mode"><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.500 10.500z"/></svg><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.200"/><path d="M12 2.500v2.500M12 19v2.500M2.500 12H5M19 12h2.500M5.300 5.300l1.800 1.800M16.900 16.900l1.800 1.800M5.300 18.700l1.800-1.800M16.900 7.100l1.800-1.800"/></svg></button>
+  <details id="menu"><summary>Menu</summary><div><a href="#story" data-go="1">About</a><a href="#services">Services</a><a href="#highlights">Highlights</a><a href="#experience">Experience</a><a href="https://x.com/0xBabywhale5" target="_blank" rel="noopener">X <span aria-hidden="true">↗</span></a><a data-tg>Telegram <span aria-hidden="true">↗</span></a></div></details>
+  </div>
+</header>
+<div id="toast" role="status"></div>
+<main>
+<section id="story" aria-label="Whale journey">
+ <div id="stage">
+  <canvas id="sea" role="img" aria-label="A humpback whale swimming through the ocean. It feeds and changes as you scroll."></canvas>
+
+  <div id="bars"></div>
+
+  <div class="panel p-hero">
+   <h1><span>Grow.</span> <span>Create.</span> <span>Build.</span></h1>
+   <div class="intro">
+    <p>I'm <b class="name">0xbabywhale</b>, a Growth and Marketing Lead. I put products in front of the right people, produce the AI videos and content that sell them, and build the websites and automated workflows that keep them moving.</p>
+    <div class="btns"><a class="btn" href="#contact">Let's work together</a><a class="btn ghost" href="#story" data-go="1">Follow the whale ↓</a></div>
+   </div>
+  </div>
+
+  <div class="panel p-swim"><div class="copy"><h2>I'm 0xbabywhale. I grow brands, make content and build for the web.</h2><p>For years I've worked in web3, leading communities, running growth and content, building partnerships and hosting product activation events for crypto and tech brands. I also build websites, landing pages and automations for businesses.</p></div></div>
+
+  <div class="panel p-grow"><div class="copy"><h2>Growth &amp; Marketing Lead</h2><p>I help products grow and stay top of mind. I plan and run campaigns, grow and manage communities, and shape content strategy that keeps people engaged. I build partnerships, run activations, and manage creators and ambassadors, finding the right people and bringing them together to push the product forward. I also host and execute activation events that put your product in front of the right communities and get them involved.</p></div></div>
+
+  <div class="panel p-ai"><div class="copy"><h2>AI video content</h2><p>I create AI video content built for social feeds and ads, including AI ads, AI UGC, AI talking-head videos, and full product explainer and ad videos. Every video is made to show off the product clearly and get people to act.</p></div>
+   <div class="phones">
+    <div class="phone" style="--r:-8deg;--y:5%;--l:0%"><canvas width="270" height="552" aria-hidden="true"></canvas><button class="play" type="button"></button><div class="tag"></div></div>
+    <div class="phone" style="--r:2deg;--y:-2%;--l:32%"><canvas width="270" height="552" aria-hidden="true"></canvas><button class="play" type="button"></button><div class="tag"></div></div>
+    <div class="phone" style="--r:9deg;--y:6%;--l:69%"><canvas width="270" height="552" aria-hidden="true"></canvas><button class="play" type="button"></button><div class="tag"></div></div>
+   </div></div>
+
+  <div class="panel p-film">
+   <div id="film" aria-hidden="true"><div class="strip">
+    <div class="shot g1"><canvas width="448" height="252"></canvas><div class="tag">Wide</div></div>
+    <div class="shot g2"><canvas width="448" height="252"></canvas><div class="tag">Close-up</div></div>
+    <div class="shot g3"><canvas width="448" height="252"></canvas><div class="tag">Cutaway</div></div>
+    <div class="shot g4"><canvas width="448" height="252"></canvas><div class="tag">Action</div></div>
+    <div class="shot g1"><canvas width="448" height="252"></canvas><div class="tag">Head-on</div></div>
+    <div class="shot g3"><canvas width="448" height="252"></canvas><div class="tag">Wide</div></div>
+    <div class="shot g4"><canvas width="448" height="252"></canvas><div class="tag">Close-up</div></div>
+   </div></div>
+   <div class="copy"><h2>Video content</h2><p>I create video content for brands, covering short-form and social videos, brand content and motion design, so your brand looks polished wherever people watch.</p></div></div>
+
+  <div class="panel p-web"><div class="copy"><h2>Web development</h2><p>I build websites, landing pages and AI products, and I set up business automations and workflows.</p></div>
+   <div class="desk" aria-hidden="true"><div class="codewin"><div class="wbar">build.js</div><pre id="code"></pre></div>
+    <div id="mini"><i class="h"></i><i></i><i style="width:60%"></i><i class="c"></i><i class="m"></i></div></div></div>
+
+  <div class="panel p-end"><div class="top"><h2>One whale, all of it.</h2><p>Hire me for one piece or the whole set.</p></div>
+   <a class="badge" href="#services">Growth &amp; marketing</a><a class="badge" href="#services">AI video</a><a class="badge" href="#services">Video content</a><a class="badge" href="#services">Web development</a>
+   <a class="badge sub" href="#services">Business automation</a><a class="badge sub" href="#services">Workflow setup</a><a class="badge sub" href="#services">Brand content</a><a class="badge sub" href="#services">Motion design</a><a class="badge sub" href="#services">AI ad</a><a class="badge sub" href="#services">AI UGC</a><a class="badge sub" href="#services">Product explainer video</a><a class="badge sub" href="#services">Content strategy</a><a class="badge sub" href="#services">Partnerships</a><a class="badge sub" href="#services">Campaigns</a><a class="badge sub" href="#services">Activation events</a><a class="badge sub" href="#services">Event hosting</a><a class="badge sub" href="#services">Creator management</a><a class="badge sub" href="#services">Consultation</a></div>
+
+  <div id="rail" role="group" aria-label="Story chapters"><button><span>Start</span><i></i></button><button><span>About</span><i></i></button><button><span>Growth</span><i></i></button><button><span>AI video</span><i></i></button><button><span>Video</span><i></i></button><button><span>Web</span><i></i></button><button><span>Finale</span><i></i></button></div>
+  <a id="skipStory" href="#services">Skip story ↓</a>
+  <div id="bar"></div>
+ </div>
+</section>
+
+<section class="sec services" id="services">
+ <h2>Services</h2>
+ <div class="svcs">
+  <article class="svc" style="--i:0"><span class="num">01</span><h3>Community growth</h3><div class="what"><p>Building a community from the first members up, and keeping it active.</p><ul><li>Content strategy</li><li>Partnerships</li><li>Campaigns</li><li>Activation events</li><li>Collaborations</li><li>Event hosting</li><li>Creator management</li><li>Consultation</li></ul></div></article>
+  <article class="svc" style="--i:1"><span class="num">02</span><h3>AI video</h3><div class="what"><p>Generated scenes, characters and worlds for social feeds and ads.</p><ul><li>AI ad</li><li>AI UGC</li><li>AI talking-head video</li><li>Product explainer video</li></ul></div></article>
+  <article class="svc" style="--i:2"><span class="num">03</span><h3>Video content</h3><div class="what"><p>Videos that keep your brand looking polished wherever people watch.</p><ul><li>Video editing</li><li>Short-form video</li><li>Social video</li><li>Brand content</li><li>Motion design</li></ul></div></article>
+  <article class="svc" style="--i:3"><span class="num">04</span><h3>Website</h3><div class="what"><p>Designed, built and launched, on desktop and mobile.</p><ul><li>Landing page</li><li>AI product</li><li>Business automation</li><li>Workflow setup</li></ul></div></article>
+ </div>
+</section>
+
+<section class="sec work" id="highlights">
+ <h2>Highlights</h2><p class="line">Here's some of my work.</p>
+ <div id="ring" role="group" aria-label="My work"></div>
+ <div class="spin"><button id="prev" type="button" aria-label="Previous card">←</button><span>Drag to see more</span><button id="next" type="button" aria-label="Next card">→</button></div>
+</section>
+
+<section class="sec exp" id="experience">
+ <h2>Experience</h2>
+ <div class="roles">
+  <article class="role"><img src="img/yupnup.webp" alt="YupNup logo" width="84" height="84"><div><h3>Content &amp; Growth Lead</h3><p class="org">YupNup</p></div><p class="desc">Growth campaigns, content strategy, user acquisition, events and planning, partnerships, and recruiting ambassadors.</p><p class="when">Since June 2026</p></article>
+  <article class="role"><img src="img/p2p.webp" alt="P2P.me logo" width="84" height="84"><div><h3>Country Lead</h3><p class="org">P2P.me / Coins.me, Nigeria</p></div><p class="desc">Leading growth for the Nigerian market: growth campaigns, content strategy, user acquisition, events and planning, recruiting ambassadors, partnerships, collaborations and sponsorships, and managing the regional X account.</p><p class="when">Since April 2026</p></article>
+  <article class="role"><img src="img/fliq.webp" alt="Fliq logo" width="84" height="84"><div><h3>Growth &amp; Content Lead</h3><p class="org">Fliq</p></div><p class="desc">Growth campaigns, content strategy, user acquisition, events and planning, partnerships, and recruiting ambassadors.</p><p class="when">August 2025 to March 2026</p></article>
+  <article class="role"><img src="img/alhalal.webp" alt="Alhalal Crypto logo" width="84" height="84"><div><h3>Community Lead</h3><p class="org">Alhalal Crypto</p></div><p class="desc">Overseeing the community, growth and partnerships.</p><p class="when">September 2021 to January 2026</p></article>
+  <article class="role"><img class="me" src="img/babywhale.webp" alt="0xbabywhale" width="84" height="84"><div><h3>Freelance</h3></div><p class="desc">Web development, AI video content, and hosting and executing product activation events.</p><p class="when">Since March 2024</p></article>
+ </div>
+</section>
+
+<section class="sec contact" id="contact">
+ <div class="cta"><h2>Let's work together</h2><a class="btn" id="book" href="https://x.com/0xBabywhale5" target="_blank" rel="noopener">Book a project ↗</a></div>
+ <div class="reach"><a class="crow" href="https://x.com/0xBabywhale5" target="_blank" rel="noopener">X<small>@0xBabywhale5</small></a>
+ <a class="crow" data-tg>Telegram<small>@Babywhale0x</small></a>
+ <a class="crow" href="https://www.linkedin.com/in/ikudayisibolaji" target="_blank" rel="noopener noreferrer">LinkedIn<small>Connect</small></a></div>
+</section>
+</main>
+<footer><span>© 2026 0xbabywhale</span><a href="#story">Back to top ↑</a></footer>
+<dialog id="player" aria-label="Post"><button id="closePlayer" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button><div id="playerSlot"></div><a id="openX" class="btn" target="_blank" rel="noopener">Open on X ↗</a></dialog>
+<script>/*APP*/</script>
+</body>
+</html>
