@@ -1,6 +1,7 @@
 {
   "name": "0xbabywhale-site",
   "private": true,
+  "homepage": "https://0xbabywhale.xyz/",
   "type": "module",
   "scripts": {
     "build": "node build.mjs"
