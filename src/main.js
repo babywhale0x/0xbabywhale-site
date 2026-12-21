@@ -43,10 +43,17 @@ const cards=(SITE.works||[]).map((v,i)=>{const a=el('article','post'),m=el('div'
   a.onclick=()=>{if(moved)return;const d=off(i);if(Math.abs(d)>.5){tgt+=Math.round(d);return}openItem(v,c)};return a});
 const n=cards.length,off=i=>{let d=((i-cur)%n+n)%n;return d>n/2?d-n:d};
 function layRing(){const w=ring.clientWidth,step=Math.min(w*.21,212);cards.forEach((c,i)=>{const d=off(i),a=Math.abs(d);c.style.transform=`translate(-50%,0) translate3d(${d*step*(1-.06*a)}px,${a*a*16+a*6}px,${-a*130}px) rotateY(${-d*17}deg) rotate(${d*3.2}deg)`;c.style.zIndex=20-Math.round(a*4);c.style.opacity=clamp(3.1-a);c.style.visibility=a>2.95?'hidden':'visible';c.toggleAttribute('data-front',a<.5)})}
-let down=null,moved=false;
-ring.addEventListener('pointerdown',e=>{down={x:e.clientX,t:tgt};moved=false});
-addEventListener('pointermove',e=>{if(!down)return;const dx=e.clientX-down.x;if(Math.abs(dx)>6)moved=true;if(moved)tgt=down.t-dx/Math.min(ring.clientWidth*.21,212)});
-const up=()=>{if(!down)return;down=null;tgt=Math.round(tgt);setTimeout(()=>moved=false,30)};addEventListener('pointerup',up);addEventListener('pointercancel',up);
+let down=null,moved=false,rest=0,hx=null;const stepW=()=>Math.min(ring.clientWidth*.21,212),settle=ms=>{clearTimeout(rest);rest=setTimeout(()=>{if(!down)tgt=Math.round(tgt)},ms)};
+// mouse moving across the cards, no button held: the cards glide to meet it
+ring.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||down||still)return;if(hx){const dx=e.clientX-hx.x,dy=e.clientY-hx.y;if(Math.abs(dx)>Math.abs(dy)){tgt+=dx/stepW()*.55;settle(220)}}hx={x:e.clientX,y:e.clientY}});
+ring.addEventListener('pointerleave',()=>{hx=null;settle(60)});
+// sideways swipe on a trackpad (or shift + wheel). Up and down still scrolls the page
+ring.addEventListener('wheel',e=>{if(e.ctrlKey||Math.abs(e.deltaX)<=Math.abs(e.deltaY))return;e.preventDefault();tgt+=e.deltaX*(e.deltaMode?16:1)/stepW()*.7;settle(140)},{passive:false});
+ring.addEventListener('dragstart',e=>e.preventDefault());
+ring.addEventListener('pointerdown',e=>{if(e.button)return;clearTimeout(rest);down={x:e.clientX,t:tgt};moved=false});
+addEventListener('pointermove',e=>{if(!down)return;const dx=e.clientX-down.x;if(Math.abs(dx)>6)moved=true;if(moved)tgt=down.t-dx/stepW()});
+// a short quick swipe still moves one card
+const up=()=>{if(!down)return;const d=tgt-down.t,from=Math.round(down.t);down=null;hx=null;tgt=Math.round(tgt);if(moved&&tgt===from&&Math.abs(d)>.12)tgt+=Math.sign(d);setTimeout(()=>moved=false,30)};addEventListener('pointerup',up);addEventListener('pointercancel',up);
 $('#prev').onclick=()=>tgt=Math.round(tgt)-1;$('#next').onclick=()=>tgt=Math.round(tgt)+1;
 function ringTick(dt){if(Math.abs(tgt-cur)>.0005){cur=still?tgt:cur+(tgt-cur)*(1-Math.exp(-dt*8));layRing()}}
 layRing();
