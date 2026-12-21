@@ -1,4 +1,4 @@
-import * as THREE from 'three';import {makeWhale,backAt,bellyAt,LEN} from './whale.js';import {makeLife,makeSwim} from './life.js';import {makeWake} from './wake.js';import {makeOcean,makeParticles,makeShoal,makeJelly} from './ocean.js';
+import * as THREE from 'three';import {makeWhale,backAt,bellyAt,LEN} from './whale.js';import {makeLife,makeSwim} from './life.js';import {makeSpin} from './spin.js';import {makeWake} from './wake.js';import {makeOcean,makeParticles,makeShoal,makeJelly} from './ocean.js';
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),lerp=(a,b,t)=>a+(b-a)*t,ss=(a,b,x)=>{const t=clamp((x-a)/(b-a));return t*t*(3-2*t)};
 const PI=Math.PI,story=$('#story'),stage=$('#stage'),cv=$('#sea');
@@ -71,7 +71,7 @@ const goTo=i=>scrollTo({top:story.offsetTop+span()*i/LAST,behavior:still?'auto':
 dots.forEach((d,i)=>d.onclick=()=>goTo(i));
 $$('[data-go]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();goTo(+a.dataset.go)}));
 let ts=null;stage.addEventListener('touchstart',e=>{ts=[e.touches[0].clientX,e.touches[0].clientY]},{passive:true});
-stage.addEventListener('touchend',e=>{if(!ts)return;const dx=e.changedTouches[0].clientX-ts[0],dy=e.changedTouches[0].clientY-ts[1];if(Math.abs(dx)>60&&Math.abs(dx)>2*Math.abs(dy)){const i=Math.round(rawP())-Math.sign(dx);if(i>=0&&i<=LAST)goTo(i)}ts=null},{passive:true});
+stage.addEventListener('touchend',e=>{if(!ts||spin.dragged){ts=null;return}const dx=e.changedTouches[0].clientX-ts[0],dy=e.changedTouches[0].clientY-ts[1];if(Math.abs(dx)>60&&Math.abs(dx)>2*Math.abs(dy)){const i=Math.round(rawP())-Math.sign(dx);if(i>=0&&i<=LAST)goTo(i)}ts=null},{passive:true});
 addEventListener('keydown',e=>{if(e.target.closest('input,textarea,dialog,#ring'))return;const p=rawP();if(scrollY<span()&&(e.key==='ArrowRight'||e.key==='ArrowLeft')){const i=clamp(Math.round(p)+(e.key==='ArrowRight'?1:-1),0,LAST);goTo(i)}});
 
 const codeSrc=[['c','// what I build'],['','<k>const</k> whale = <s>"0xbabywhale"</s>;'],['','<k>const</k> builds = ['],['','  <s>"Websites & landing pages"</s>,'],['','  <s>"AI product builds"</s>,'],['','  <s>"Business automation"</s>,'],['','  <s>"Workflow setup"</s>,'],['','];'],['','<f>ship</f>(whale, builds);']];
@@ -86,11 +86,13 @@ const rectOf=(e,v)=>{const a=e.getBoundingClientRect(),s=stage.getBoundingClient
 function swimLayout(){const key=[W,H,mob,still,document.fonts?document.fonts.status:1].join();if(key===swimKey)return;swimKey=key;const over=(x,y)=>api?api.over(x,y,over):9;
   // where the title settles, measured without its scroll offset
   const box=$('.p-end .top'),q=document.createRange();q.selectNodeContents($('h2',box));const tw=q.getBoundingClientRect().width;
-  swim.layout({W,H,mob,still,over,px:7.503/H,cy:mob?.47:.57,top:70,blocks:[{x:W/2,y:box.offsetTop+box.offsetHeight/2,hw:tw/2+10,hh:box.offsetHeight/2,v:tw>W*.6?1:0},rectOf($('#skipStory'),-1),rectOf(dots[LAST],0)].filter(b=>b.hw>1)})}
+  swim.layout({W,H,mob,still,over,stir:()=>spin.held||spin.stir()>.05?spin.stir():0,px:7.503/H,cy:mob?.47:.57,top:70,blocks:[{x:W/2,y:box.offsetTop+box.offsetHeight/2,hw:tw/2+10,hh:box.offsetHeight/2,v:tw>W*.6?1:0},rectOf($('#skipStory'),-1),rectOf(dots[LAST],0)].filter(b=>b.hw>1)})}
 // a mouse near an animal, or a tap beside it, makes it dart off
 const point=e=>{const s=stage.getBoundingClientRect();swim.ptr.x=e.clientX-s.left;swim.ptr.y=e.clientY-s.top;swim.ptr.t=e.pointerType==='mouse'?1e9:.7};
-stage.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'){point(e);stage.style.cursor=sp>5.8&&swim.hit()?'pointer':''}},{passive:true});stage.addEventListener('pointerdown',point,{passive:true});stage.addEventListener('pointerleave',()=>swim.ptr.t=0);
+stage.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'){point(e);stage.style.cursor=spin.held?'grabbing':sp>5.8&&swim.hit()?'pointer':canSpin()?'grab':''}},{passive:true});stage.addEventListener('pointerdown',point,{passive:true});stage.addEventListener('pointerleave',()=>swim.ptr.t=0);
 stage.addEventListener('click',e=>{if(sp>5.8&&swim.ptr.t>10&&!e.target.closest('a,button')){const a=swim.hit();if(a)a.el.click()}});
+// turn the whale by hand, in the hero and in the last scene
+const canSpin=()=>{const p=rawP();return !!api&&(p<.3||p>LAST-.15)},spin=makeSpin(stage,canSpin,()=>document.body.classList.add('spun'));
 function dom(p,t,dt){loopTick(p);document.body.classList.toggle('tone-dark',p>3.6&&p<5.6);
   panels.forEach((el,i)=>{const d=p-i,o=still?(Math.abs(d)<.5?1:0):clamp(1-(Math.abs(d)-.26)/.15)*(i==0&&d<0?1:1);el.style.opacity=o;el.style.visibility=o<.01?'hidden':'visible';if(!still)el.style.setProperty('--d',d.toFixed(3))});
   const c=Math.round(p);dots.forEach((d,i)=>d.setAttribute('aria-current',i===c?'step':'false'));$('#bar').style.transform=`scaleX(${p/LAST})`;
@@ -133,12 +135,14 @@ function init3D(){
     const mv=i==0?ss(.12,.9,k):ss(.53,.97,k),gr=i==1?ss(.5,.86,k):mv,cm=i==0?mv:ss(.5,.85,k);
     const jaw=feed?ss(.24,.44,k)*(1-ss(.5,.62,k)):0,pouch=feed?ss(.40,.54,k)*(1-ss(.6,.98,k)):0,lunge=feed?ss(.2,.5,k)*(1-ss(.52,.9,k)):0;
     const P=light?palL:palD,lt=light*(i>=4?ss(5.5,5.85,p):1-ss(3.5,3.85,p));pt.U.uTint.value.lerpColors(tD,tL,lt);setSea(P[i],P[i+1],cm);U.uKey.value.lerpColors(keyc[i],keyc[i+1],cm);
-    phase+=dt*(1.35+lunge*2.6+Math.min(3,Math.abs(vel)*2.2));X+=dt*.35+vel*dt*1.2;
+    phase+=dt*(1.35+Math.min(2.4,Math.hypot(spin.vx,spin.vy)*.5)+lunge*2.6+Math.min(3,Math.abs(vel)*2.2));X+=dt*.35+vel*dt*1.2;
     smx+=(mx-smx)*Math.min(1,dt*2.5);smy+=(my-smy)*Math.min(1,dt*2.5);
     const g=whale.grp,pop=i==1?1+.10*Math.sin(PI*ss(.55,1,k)):1,w=Math.min(lerp(i==0&&!mob?Math.min(a.w,1.15*VH/VW):a.w,b.w,gr),mob?9:1.19*VH/VW)*pop,sc=w*VW/9.7;
     let yaw=lerp(a.yaw,b.yaw,mv);g.scale.setScalar(sc);U.uScale.value=sc;
     g.rotation.set(lerp(a.pitch,b.pitch,mv)+Math.sin(t*.31)*.03+smy*.03,yaw+Math.sin(t*.23)*.05+smx*.05,lerp(a.roll,b.roll,mv)+Math.sin(t*.4)*.035+lunge*.10*(1));
-    fwd.set(1,0,0).applyEuler(g.rotation);
+    // the visitor's own turn, on the screen's axes. It fades out between the first and last scenes
+    const hand=p<3?1-ss(.12,.5,p):ss(5.6,5.85,p);if(hand&&(spin.x||spin.y))g.quaternion.premultiply(qq.setFromAxisAngle(AY,spin.y*hand)).premultiply(qq.setFromAxisAngle(AX,spin.x*hand));
+    fwd.set(1,0,0).applyQuaternion(g.quaternion);
     g.position.set(lerp(a.x,b.x,mv)*VW/2,lerp(a.y,b.y,mv)*VH/2+Math.sin(t*.47)*.07,0).addScaledVector(fwd,lunge*1.5*sc);
     U.uTurn.value=lerp(a.turn,b.turn,mv)+Math.sin(mv*PI)*(i>=2?1.6:0);U.uPhase.value=phase;U.uAmp.value=still?.35:.72+lunge*.4;U.uFin.value=Math.sin(t*.27)*.1-lunge*.25;
     U.uJaw.value=jaw*.95+.015*Math.sin(t*.5);U.uPouch.value=pouch;U.uTime.value=t;
@@ -179,10 +183,17 @@ function init3D(){
   }
   // how far a screen point is from the whale's body, in whale units. Below 0 means it covers the whale
   const inv=new THREE.Matrix4(),o3=V3(),d3=V3(),h3=V3();
-  function over(x,y,out){inv.copy(whale.grp.matrixWorld).invert();o3.set(0,0,14).applyMatrix4(inv);d3.set((x/W-.5)*VW,(.5-y/H)*VH,0).applyMatrix4(inv).sub(o3);const k=-o3.z/d3.z,lx=o3.x+d3.x*k,ly=o3.y+d3.y*k,s=clamp((5-lx)/LEN),dx=Math.max(lx-5,-4.4-lx,0),up=lx>3.1&&lx<4.7?.75:.05,dy=Math.max(ly-backAt(s)-up,bellyAt(s)-.05-ly);
+  // the same, for a whale turned by hand: balls along the body, flippers and tail, wherever they now are.
+  // z is the middle of what covers the point and ext how far it reaches towards and away from the camera
+  const balls=[...Array(15)].map((_,i)=>{const s=i/14;return {p:V3(5-s*LEN,(backAt(s)+bellyAt(s))/2,0),r:Math.max(.25,(backAt(s)-bellyAt(s))/2)}});
+  for(const s of [1,-1]){for(const k of [.35,.7,1])balls.push({p:V3(2.23-.35*2.9*k,-.22-.55*2.9*k,s*(.44+.75*2.9*k)),r:.45,fin:1});balls.push({p:V3(-4,.45,s*1.2),r:.5})}
+  function overTurned(x,y,out){const sc=whale.grp.scale.x,wx=(x/W-.5)*VW,wy=(.5-y/H)*VH;let b=9,z=0,lo=1e9,hi=-1e9,fin=false;
+    for(const o of balls){if(o.fin&&out&&!out.wide)continue;h3.copy(o.p).applyMatrix4(whale.grp.matrixWorld);const f=(14-h3.z)/14,d=Math.hypot(wx*f-h3.x,wy*f-h3.y)/sc-o.r;if(d<b){b=d;z=h3.z}if(d<.35){lo=Math.min(lo,h3.z);hi=Math.max(hi,h3.z)}}
+    if(out){out.sc=sc;out.fin=false;out.ext=hi>lo?(hi-lo)/2:0;out.z=hi>=lo?(hi+lo)/2:z}return b}
+  function over(x,y,out){if(Math.hypot(spin.x,spin.y)>.12)return overTurned(x,y,out);if(out)out.ext=0;inv.copy(whale.grp.matrixWorld).invert();o3.set(0,0,14).applyMatrix4(inv);d3.set((x/W-.5)*VW,(.5-y/H)*VH,0).applyMatrix4(inv).sub(o3);const k=-o3.z/d3.z,lx=o3.x+d3.x*k,ly=o3.y+d3.y*k,s=clamp((5-lx)/LEN),dx=Math.max(lx-5,-4.4-lx,0),up=lx>3.1&&lx<4.7?.75:.05,dy=Math.max(ly-backAt(s)-up,bellyAt(s)-.05-ly);
     if(out){out.z=h3.set(clamp(lx,-4.4,5),clamp(ly,-3,2),0).applyMatrix4(whale.grp.matrixWorld).z;out.sc=whale.grp.scale.x;out.fin=lx>-.8&&lx<3.4&&ly<bellyAt(s)&&ly>-4.4}
     const b=dx>0?Math.hypot(dx,Math.max(dy,0)):dy;return out&&out.fin&&out.wide?Math.min(b,.3):b}
-  size();return {draw,take,size,over};
+  size();return {draw,take,size,over,balls,whale:whale.grp};
 }
 const takes=[{yaw:PI+.4,w:.85,pal:4,pitch:.12},{yaw:PI+.72,w:2.2,x:1.0,y:.0,pal:4,ph:1},{yaw:-.5,w:2.3,x:1.35,y:-.12,pal:4,ph:2,pitch:.3},{yaw:-.55,w:1.35,x:-.25,y:.05,jaw:.95,pal:4,ph:3},{yaw:-PI/2-.45,w:1.5,x:.15,y:0,pal:4,ph:.5}];
 const filmCv=$$('#film canvas');
@@ -202,12 +213,12 @@ function frame(now){requestAnimationFrame(frame);const raw=(now-last)/1000;last=
   if(api&&once.length){const [c,o]=once.shift();api.take(c,o);force=true}
   if(scrollY>story.offsetTop+story.offsetHeight+50&&!force){for(const l of loops)if(!l.m.paused)l.m.pause();return}
   const target=rawP();
-  if(still){const c=Math.round(target);if(c===lastC&&!force)return;lastC=c;force=false;if(api){filmCv.forEach((f,i)=>api.take(f,takes[i%5]));api.draw(c,4,0,0)}dom(c,4);if(api&&c===LAST)api.draw(c,4,0,0);stage.classList.remove('cut');void stage.offsetWidth;stage.classList.add('cut');return}
-  force=false;t+=dt;if(sp===null)sp=target;const pv=sp;sp+=(target-sp)*(1-Math.exp(-dt*7));const vel=(sp-pv)/dt;
+  if(still){const c=Math.round(target);if(c&&c!==LAST&&(spin.x||spin.y))spin.reset();if((c===0||c===LAST)&&spin.dirty&&api&&!force){spin.dirty=false;api.draw(c,4,0,0);return}if(c===lastC&&!force)return;lastC=c;force=false;if(api){filmCv.forEach((f,i)=>api.take(f,takes[i%5]));api.draw(c,4,0,0)}dom(c,4);if(api&&c===LAST)api.draw(c,4,0,0);stage.classList.remove('cut');void stage.offsetWidth;stage.classList.add('cut');return}
+  force=false;t+=dt;if(sp===null)sp=target;const pv=sp;sp+=(target-sp)*(1-Math.exp(-dt*7));const vel=(sp-pv)/dt;spin.step(dt);
   if(sp>5.4){swimLayout();swim.step(dt,t);swim.ptr.t-=dt}
   if(api){if(!mob&&sp>2.6&&sp<3.45){const f=phoneCv[fi++%3];if(!f.hidden)api.take(f,phoneTakes[(fi-1)%3])}else if(sp>3.55&&sp<4.5){const f=filmCv[fi++%filmCv.length];if(!f.hidden)api.take(f,takes[(fi-1)%filmCv.length%5])}if(raw<.25&&!once.length){slow=slow*.95+raw*.05;if(++cnt>60&&slow>.030&&pr>.7){pr*=.8;api.size();cnt=0;slow=.016}}
     api.draw(sp,t,dt,vel)}
   dom(sp,t,dt);
 }
 requestAnimationFrame(frame);
-window.__site={wake,jump:(p)=>{scrollTo({top:story.offsetTop+span()*p/LAST,behavior:'instant'});sp=p},take:(c,o)=>api.take(c,o),swim,info:()=>({pr,ms:Math.round(slow*1000),W,H})};
+window.__site={api:()=>api,wake,spin,jump:(p)=>{scrollTo({top:story.offsetTop+span()*p/LAST,behavior:'instant'});sp=p},take:(c,o)=>api.take(c,o),swim,info:()=>({pr,ms:Math.round(slow*1000),W,H})};

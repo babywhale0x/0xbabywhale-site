@@ -111,15 +111,19 @@ export function makeSwim(els){
     for(const a of A){a.L=a.len*u;a.lw=a.el.offsetWidth;a.lh=a.el.offsetHeight;if(e.still){a.z=1.6;a.u=[a.i%2?1:-1,0,0]}size(a);const o=e.mob&&!e.still&&!a.main?W*.42:0,m=Math.max(a.L,a.lw)*.55;a.x0=m+10-o;a.x1=W-m-(e.mob?6:54)+o}
     if(!placed){placed=true;for(const a of A){let best=-1;for(let t=0;t<70;t++){const x=rr(a.x0,a.x1),y=rr(a.y0,a.y1),gap=b=>Math.max(Math.abs(x-b.x)/(a.hw+b.hw),Math.abs(y-b.y)/(a.hh+b.hh));let d=1.6;for(const b of A){if(b===a)break;d=Math.min(d,gap(b))}for(const b of blocks)d=Math.min(d,gap(b));d-=.12*clamp(1-e.over(x,y));if(d>best){best=d;a.x=x;a.y=y}}if(!e.still&&e.over(a.x,a.y)<1.3){a.z=a.main||R()<.5?3:-3.6;size(a)}}}
     for(let i=0;i<(e.still?500:90);i++)step(.04,i*.04)}
-  function step(dt,t){if(!E)return;const {still,over,mob,px}=E,mid=H*E.cy,wsc=over.sc||.6;let front=0;
-    for(const a of A){over.wide=1;a.d=over(a.x,a.y);over.wide=0;a.wz=over.z||0;a.fin=over.fin;if(a.d<.2&&a.z>a.wz)front++}
+  function step(dt,t){if(!E)return;const {still,over,mob,px}=E,mid=H*E.cy,wsc=over.sc||.6,stir=E.stir?E.stir():0;let front=0;
+    for(const a of A){over.wide=1;a.d=over(a.x,a.y);over.wide=0;a.wz=over.z||0;a.ext=over.ext||0;a.fin=over.fin;if(a.d<.2&&a.z>a.wz)front++}
     for(const a of A){let fx=0,fy=0;a.wt-=dt;if(!a.w||a.wt<0||Math.hypot(a.w[0]-a.x,a.w[1]-a.y)<50)aim(a);
       // startled by the pointer: dart away, then ease back to cruising
       const qx=a.x-ptr.x,qy=a.y-ptr.y,near=ptr.t>0&&Math.abs(qx)<a.hw+45&&Math.abs(qy)<a.hh+40;a.boost+=((near?1:0)-a.boost)*(1-Math.exp(-dt*(near?9:.9)));
       let dx=a.w[0]-a.x,dy=(a.w[1]-a.y)*.7,dz=(a.w[2]-a.z)/px*1.5;if(near){const l=Math.hypot(qx,qy)||1;dx=qx/l*300+a.u[0]*220;dy=qy/l*160;dz=a.u[2]*200}
+      // the visitor swings the whale: whoever is close gets out of its way
+      else if(stir>.05&&a.d<1.6){const rx=a.x-W/2,ry=a.y-mid,l=Math.hypot(rx,ry)||1;a.boost+=(stir-a.boost)*(1-Math.exp(-dt*7));fx+=rx/l*90*stir;fy+=ry/l*70*stir}
       // the whale is solid: go past in front, behind, over or under, never through
-      const rel=a.z-a.wz,side=a.main||rel>0?1:-1,need=(a.fin?3.8:1.7)*wsc+.4*a.L*px,free=rel*side>need;
+      const rel=a.z-a.wz,side=a.main||rel>0?1:-1,need=(a.fin?3.8:1.7)*wsc+a.ext+.4*a.L*px,free=rel*side>need;
       if(a.d<1.2){if(!free){dz=side*400;if(a.d>-.2||a.fin)fy+=(a.y<mid?-1:1)*70*(1.3-Math.max(a.d,0));if(a.d<.35)a.z+=side*dt*(rel*side<need*.5?9:2.4)*(1-clamp((rel*side)/need,0,.75))}else if((dz<0)===(side>0))dz=0}
+      // seen end on, the whale is too deep to pass in front of or behind, so go round it
+      if(a.ext>.8&&a.d<.6&&!free){const rx=a.x-W/2,ry=a.y-mid,l=Math.hypot(rx,ry)||1;fx+=rx/l*150*(.8-Math.max(a.d,-.4));fy+=ry/l*150*(.8-Math.max(a.d,-.4))}
       if(front>(mob?3:4)&&side>0&&a.d>.1&&a.d<1.4)fy+=(a.y<mid?-1:1)*50;if(still&&a.d<.5)fy+=(a.y<mid?-1:1)*60;
       for(const b of A)if(b!==a){const ex=a.x-b.x,ey=a.y-b.y||(a.i-b.i)*.1,sx=a.hw+b.hw,sy=a.hh+b.hh,gx=sx+(mob?16:50)-Math.abs(ex),gy=sy+(mob?12:36)-Math.abs(ey);if(gx>0&&gy>0){const q=Math.min(1,gx/40)*Math.min(1,gy/30);fy+=Math.sign(ey)*q*(mob?44:58);fx+=Math.sign(ex)*q*22;
         const ox=sx+5-Math.abs(ex),oy=sy+3-Math.abs(ey);if(ox>0&&oy>0){if(ox<oy*.8)a.x+=Math.sign(ex)*Math.min(ox*.5,dt*75);else a.y+=Math.sign(ey)*Math.min(oy*.5,dt*75)}}}

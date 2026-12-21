@@ -37,7 +37,7 @@ h2{font-size:var(--h2)}
 
 /* ---------- whale journey ---------- */
 #story{position:relative;height:840vh;background:var(--ocean)}
-#stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:#0A4C7A}
+#stage{touch-action:pan-y pinch-zoom;position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:#0A4C7A}
 #sea{position:absolute;inset:0;width:100%;height:100%;display:block}
 .nogl #sea{display:none}.nogl #stage{background:#0A4C7A url(/*POSTER*/) 62% 50%/cover}
 .cut #sea,.cut .panel{animation:cut .35s}@keyframes cut{from{opacity:.25}}
@@ -139,6 +139,10 @@ footer{padding:20px var(--edge);border-top:1px solid var(--line);display:flex;ju
 #glow.pale{background:radial-gradient(closest-side,rgba(30,140,200,.17),rgba(60,170,215,.07) 45%,transparent)}
 .mob #glow{width:380px;height:380px;margin:-190px 0 0 -190px}
 @media (prefers-reduced-motion:reduce){#wake,#water,#glow{display:none}}
+/* hint to turn the whale. It leaves after the first turn */
+.p-hero>.turn{position:absolute;left:71%;top:69%;transform:translate(-50%,calc(var(--d,0)*-90px));display:flex;align-items:center;gap:8px;font-size:var(--small);font-weight:500;white-space:nowrap;transition:opacity .6s}.turn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tt,.nogl .turn{display:none}@media (hover:none){.tm{display:none}.tt{display:inline}}.spun .turn{opacity:0}
+.mob .p-hero>.turn{left:50%;top:43%}
 /* pop-up */
 dialog:has(#playerSlot video){width:min(960px,92vw)}
 #openX[hidden]{display:none}

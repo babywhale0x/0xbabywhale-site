@@ -9,6 +9,7 @@
 - `src/style.css`: colours, fonts and layout
 - `src/main.js`: scroll journey and page behaviour
 - `src/whale.js`, `src/ocean.js`: the whale, water and fish
+- `src/spin.js`: turning the hero whale by swipe or drag
 - `src/wake.js`: the light, ripples and bubbles that follow the mouse or finger
 - `src/life.js`: the sea animals that carry the service names, and how they swim (sizes and speeds are in the `CAST` list)
 
