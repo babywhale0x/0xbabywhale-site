@@ -133,6 +133,12 @@ h1{font-weight:750;font-size:min(6.3vw,13vh,96px);line-height:.95;letter-spacing
 .reach{display:flex;flex-wrap:wrap;gap:20px clamp(28px,3.4vw,52px)}
 .crow{font-weight:650;cursor:pointer;transition:color .2s}.crow small{display:block;margin-top:2px;font-size:var(--small);font-weight:400;color:var(--soft)}.crow:hover{color:var(--accent)}
 footer{padding:20px var(--edge);border-top:1px solid var(--line);display:flex;justify-content:space-between;font-size:var(--small);color:var(--soft)}footer a:hover{color:var(--fg)}
+/* water that follows the pointer (src/wake.js) */
+#wake,#water,#glow{position:fixed;left:0;top:0;pointer-events:none;z-index:30}
+#glow{width:620px;height:620px;margin:-310px 0 0 -310px;opacity:0;z-index:29;background:radial-gradient(closest-side,rgba(96,214,240,.2),rgba(70,170,225,.09) 45%,transparent)}
+#glow.pale{background:radial-gradient(closest-side,rgba(30,140,200,.17),rgba(60,170,215,.07) 45%,transparent)}
+.mob #glow{width:380px;height:380px;margin:-190px 0 0 -190px}
+@media (prefers-reduced-motion:reduce){#wake,#water,#glow{display:none}}
 /* pop-up */
 dialog:has(#playerSlot video){width:min(960px,92vw)}
 #openX[hidden]{display:none}

@@ -1,4 +1,4 @@
-import * as THREE from 'three';import {makeWhale,backAt,bellyAt,LEN} from './whale.js';import {makeLife,makeSwim} from './life.js';import {makeOcean,makeParticles,makeShoal,makeJelly} from './ocean.js';
+import * as THREE from 'three';import {makeWhale,backAt,bellyAt,LEN} from './whale.js';import {makeLife,makeSwim} from './life.js';import {makeWake} from './wake.js';import {makeOcean,makeParticles,makeShoal,makeJelly} from './ocean.js';
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),lerp=(a,b,t)=>a+(b-a)*t,ss=(a,b,x)=>{const t=clamp((x-a)/(b-a));return t*t*(3-2*t)};
 const PI=Math.PI,story=$('#story'),stage=$('#stage'),cv=$('#sea');
@@ -37,6 +37,8 @@ function loopTick(p){for(const l of loops){const m=l.m;if(!l.on&&p>l.from-1.2){l
 const phoneItems=SITE.phones||[];$$('.phone').forEach((p,i)=>{const v=phoneItems[i]||{type:'AI video'},c=$('canvas',p),b=$('.play',p);$('.tag',p).textContent=v.type;b.setAttribute('aria-label','Play '+v.type);b.onclick=()=>openItem(v,c);cover(v,c);loop(v,c,2.4,3.6)});
 $$('.shot').forEach((s,i)=>{const v=(SITE.strip||[])[i];if(!v)return;$('.tag',s).textContent=v.type;s.classList.add('real');loop(v,$('canvas',s),3.4,4.7)});
 
+// water that follows the mouse or finger
+const wake=makeWake(()=>still,y=>y<story.getBoundingClientRect().bottom);
 // highlights carousel
 const ring=$('#ring');let cur=0,tgt=0;
 const cards=(SITE.works||[]).map((v,i)=>{const a=el('article','post'),m=el('div','media'),c=el('canvas'),b=el('button','play');c.width=300;c.height=380;c.setAttribute('aria-hidden','true');b.type='button';b.setAttribute('aria-label','Open '+(v.title||v.type));m.append(c,b);const l=el('p','lbl',v.title||v.type);if(v.title)l.append(el('small','',v.type));a.append(who(),m,l);ring.append(a);cover(v,c);
@@ -208,4 +210,4 @@ function frame(now){requestAnimationFrame(frame);const raw=(now-last)/1000;last=
   dom(sp,t,dt);
 }
 requestAnimationFrame(frame);
-window.__site={jump:(p)=>{scrollTo({top:story.offsetTop+span()*p/LAST,behavior:'instant'});sp=p},take:(c,o)=>api.take(c,o),swim,info:()=>({pr,ms:Math.round(slow*1000),W,H})};
+window.__site={wake,jump:(p)=>{scrollTo({top:story.offsetTop+span()*p/LAST,behavior:'instant'});sp=p},take:(c,o)=>api.take(c,o),swim,info:()=>({pr,ms:Math.round(slow*1000),W,H})};

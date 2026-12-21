@@ -8,6 +8,7 @@
 - `src/style.css`: colours, fonts and layout
 - `src/main.js`: scroll journey and page behaviour
 - `src/whale.js`, `src/ocean.js`: the whale, water and fish
+- `src/wake.js`: the light, ripples and bubbles that follow the mouse or finger
 - `src/life.js`: the sea animals that carry the service names, and how they swim (sizes and speeds are in the `CAST` list)
 
 Edit files in `src`, then run `npm run build` in this folder to update `index.html`.
