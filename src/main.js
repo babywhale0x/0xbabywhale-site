@@ -143,7 +143,7 @@ function init3D(){
     // the visitor's own turn, on the screen's axes. It fades out between the first and last scenes
     const hand=p<3?1-ss(.12,.5,p):ss(5.6,5.85,p);if(hand&&(spin.x||spin.y))g.quaternion.premultiply(qq.setFromAxisAngle(AY,spin.y*hand)).premultiply(qq.setFromAxisAngle(AX,spin.x*hand));
     fwd.set(1,0,0).applyQuaternion(g.quaternion);
-    g.position.set(lerp(a.x,b.x,mv)*VW/2,lerp(a.y,b.y,mv)*VH/2+Math.sin(t*.47)*.07,0).addScaledVector(fwd,lunge*1.5*sc);
+    g.position.set(lerp(a.x,b.x,mv)*VW/2,lerp(a.y+(mob&&i===0?.16*ss(760,640,H):0),b.y,mv)*VH/2+Math.sin(t*.47)*.07,0).addScaledVector(fwd,lunge*1.5*sc);
     U.uTurn.value=lerp(a.turn,b.turn,mv)+Math.sin(mv*PI)*(i>=2?1.6:0);U.uPhase.value=phase;U.uAmp.value=still?.35:.72+lunge*.4;U.uFin.value=Math.sin(t*.27)*.1-lunge*.25;
     U.uJaw.value=jaw*.95+.015*Math.sin(t*.5);U.uPouch.value=pouch;U.uTime.value=t;
     U.uToon.value=p<3?ss(2.52,2.80,p):1-ss(3.50,3.72,p);U.uWire.value=p<5?ss(4.50,4.82,p):1-ss(5.48,5.76,p);U.uDecor.value=ss(5.56,5.92,p);

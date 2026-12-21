@@ -142,7 +142,10 @@ footer{padding:20px var(--edge);border-top:1px solid var(--line);display:flex;ju
 /* hint to turn the whale. It leaves after the first turn */
 .p-hero>.turn{position:absolute;left:71%;top:69%;transform:translate(-50%,calc(var(--d,0)*-90px));display:flex;align-items:center;gap:8px;font-size:var(--small);font-weight:500;white-space:nowrap;transition:opacity .6s}.turn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .tt,.nogl .turn{display:none}@media (hover:none){.tm{display:none}.tt{display:inline}}.spun .turn{opacity:0}
-.mob .p-hero>.turn{left:50%;top:43%}
+.mob .p-hero>.turn{position:static;order:-1;align-self:center;margin-bottom:clamp(12px,3.4vh,34px);transform:translateY(calc(var(--d,0)*-90px))}
+@media (max-width:380px){.mob .p-hero .btns{flex-wrap:nowrap}.mob .p-hero .btns .btn{padding:13px 6px;font-size:15px}}
+@media (max-height:720px){.mob .p-hero h1{font-size:min(13vw,7.6vh)}.mob .p-hero .intro{margin-top:12px}.mob .p-hero .btns{margin-top:14px}}
+@media (max-height:600px){.mob .turn{display:none}}
 /* pop-up */
 dialog:has(#playerSlot video){width:min(960px,92vw)}
 #openX[hidden]{display:none}
