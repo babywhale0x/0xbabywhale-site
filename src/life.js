@@ -86,7 +86,7 @@ K.clown2=()=>K.clown();
 
 export function makeLife(){
   const S={uWater:{value:new THREE.Color()},uTop:{value:new THREE.Color()}},grp=new THREE.Group();
-  const list=CAST.map(o=>{const jelly=o.k==='jelly',U={...S,uP:{value:0},uL:{value:o.l},uV:{value:o.v},uF:{value:o.f},uJ:{value:jelly?1:0},uB:{value:0},uSh:{value:o.sh??1},uFog:{value:.1}};
+  const list=[],make=o=>{const jelly=o.k==='jelly',U={...S,uP:{value:0},uL:{value:o.l},uV:{value:o.v},uF:{value:o.f},uJ:{value:jelly?1:0},uB:{value:0},uSh:{value:o.sh??1},uFog:{value:.1}};
     const m=new THREE.Mesh(K[o.k](...(o.args||[])),new THREE.ShaderMaterial({uniforms:U,side:THREE.DoubleSide,transparent:jelly,
       vertexShader:`attribute vec3 aC;attribute vec2 aF;uniform float uP,uL,uV,uF,uJ,uB;varying vec3 vC,vN,vV;void main(){vec3 p=position;float w=clamp(.42-p.x,0.,1.);w=w*sqrt(w);
         p.z+=uL*sin(uP+p.x*4.6)*w+uB*p.x*p.x;p.y+=uV*sin(uP+p.x*3.4)*w;
@@ -95,8 +95,9 @@ export function makeLife(){
       fragmentShader:`precision highp float;uniform vec3 uWater,uTop;uniform float uFog,uJ,uSh;varying vec3 vC,vN,vV;void main(){vec3 n=normalize(vN);if(dot(n,vV)<0.)n=-n;float f=1.-max(dot(n,vV),0.);
         vec3 c=vC*(.50+.62*max(dot(n,normalize(vec3(.15,.9,.45))),0.)+.16*n.z)+vC*uTop*.22*max(n.y,0.);c+=pow(max(dot(n,normalize(vec3(-.1,.75,.7))),0.),26.)*.28*uSh;c+=uTop*pow(f,3.)*.22;c=mix(c,uWater,uFog);
         gl_FragColor=vec4(pow(max(c,0.),vec3(1./2.2)),uJ>.5?.62+.36*f:1.);}`}));
-    m.frustumCulled=false;if(jelly)m.renderOrder=4;grp.add(m);const p=m.geometry.attributes.position,pts=[],st=Math.ceil(p.count/80);for(let i=0;i<p.count;i+=st)pts.push(new THREE.Vector3().fromBufferAttribute(p,i));return {m,U,pts}});
-  grp.visible=false;return {grp,list,S}}
+    m.frustumCulled=false;if(jelly)m.renderOrder=4;grp.add(m);const p=m.geometry.attributes.position,pts=[],st=Math.ceil(p.count/80);for(let i=0;i<p.count;i+=st)pts.push(new THREE.Vector3().fromBufferAttribute(p,i));return {m,U,pts}};
+  // built one at a time after the page is up, so a slow phone never freezes
+  grp.visible=false;return {grp,list,S,todo:CAST.map((o,i)=>()=>{list[i]=make(o)})}}
 
 // ---------- how they swim. Every animal keeps choosing a random point in the water (left or right, up or down, near or far) and
 // turns towards it at its own pace. x and y are screen pixels so names stay on the page; z is depth, towards you when positive.

@@ -6,6 +6,7 @@ const mq=matchMedia('(prefers-reduced-motion: reduce)');let still=mq.matches,for
 const LAST=6;
 
 // ---------- page behaviour that must work without WebGL
+if(!Element.prototype.replaceChildren)Element.prototype.replaceChildren=function(...n){this.textContent='';this.append(...n)};
 const SITE=window.SITE||{};
 if(SITE.email){const a=document.createElement('a');a.className='crow';a.href='mailto:'+SITE.email;a.innerHTML='Email<small></small>';$('small',a).textContent=SITE.email;$('.reach').append(a);a.classList.add('mail');$('#book').removeAttribute('target');$('#book').href='mailto:'+SITE.email+'?subject='+encodeURIComponent('Book a project')}
 const toast=$('#toast');let tTimer;const say=m=>{toast.textContent=m;toast.classList.add('show');clearTimeout(tTimer);tTimer=setTimeout(()=>toast.classList.remove('show'),2200)};
@@ -15,12 +16,12 @@ const root=document.documentElement,themeBtn=$('#theme');let light=0;
 function setTheme(m){root.dataset.theme=m;light=m==='light'?1:0;themeBtn.setAttribute('aria-label',`Switch to ${light?'dark':'light'} mode`);$('meta[name=theme-color]').content=light?'#F3FBFF':'#04263F';force=true}
 themeBtn.onclick=()=>{const m=light?'dark':'light';setTheme(m);try{localStorage.setItem('theme',m)}catch(e){}};
 const menu=$('#menu');menu.addEventListener('click',e=>{if(e.target.closest('a'))menu.open=false});
-const dlg=$('#player');$('#closePlayer').onclick=()=>dlg.close();dlg.addEventListener('close',()=>$('#playerSlot').replaceChildren());
+const dlg=$('#player');$('#closePlayer').onclick=()=>dlg.close&&dlg.close();dlg.addEventListener('close',()=>$('#playerSlot').replaceChildren());
 // ---------- posts and videos: one pop-up for the carousel and the phones
 const PROFILE='https://x.com/0xBabywhale5',slot=$('#playerSlot'),openX=$('#openX'),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x)e.textContent=x;return e};
 const postId=u=>(/^https:\/\/(?:www\.|mobile\.)?(?:x|twitter)\.com\/\w+\/status\/(\d+)/.exec(u||'')||[])[1];
 function who(){const w=el('div','who'),i=el('img'),b=el('div','','0xbabywhale');i.src=$('.role .me').src;i.alt='';w.append(i,b);return w}
-function openItem(v,still2d){const id=postId(v.post);openX.href=id?v.post:PROFILE;openX.hidden=!id&&!!v.src;dlg.setAttribute('aria-label',v.title||v.type);
+function openItem(v,still2d){if(!dlg.showModal){window.open(v.post||v.src||PROFILE,'_blank');return}const id=postId(v.post);openX.href=id?v.post:PROFILE;openX.hidden=!id&&!!v.src;dlg.setAttribute('aria-label',v.title||v.type);
   if(id){const f=el('iframe');f.title='Post on X: '+(v.title||v.type);f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';f.allowFullscreen=true;f.src=`https://platform.twitter.com/embed/Tweet.html?id=${id}&dnt=true&theme=light`;slot.replaceChildren(f)}
   else if(v.src){const m=el('video');m.src=v.src;m.controls=m.autoplay=m.playsInline=true;if(v.image)m.poster=v.image;m.onerror=()=>slot.replaceChildren(el('p','miss','This video could not load. Keep the "videos" folder next to index.html.'));slot.replaceChildren(m)}
   else{const b=el('div','big'),w=who(),m=el('div','media'),c=el('canvas');$('div',w).append(el('small','','@0xBabywhale5'));c.width=still2d.width;c.height=still2d.height;c.getContext('2d').drawImage(still2d,0,0);m.append(c);b.append(w,m,el('p','',v.type+' coming soon.'));slot.replaceChildren(b)}
@@ -29,7 +30,7 @@ function openItem(v,still2d){const id=postId(v.post);openX.href=id?v.post:PROFIL
 addEventListener('message',e=>{if(e.origin!=='https://platform.twitter.com')return;const f=$('iframe',slot),d=e.data&&e.data['twttr.embed'];if(f&&e.source===f.contentWindow&&d&&d.method==='twttr.private.resize'){const h=d.params&&d.params[0]&&+d.params[0].height;if(h>100)f.style.height=Math.ceil(h)+'px'}});
 dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
 // a cover picture replaces the whale picture
-function cover(v,c){if(!v.image)return;const m=el('img');m.src=v.image;m.alt='';m.draggable=false;c.after(m);c.hidden=true;c.style.display='none'}
+function cover(v,c){if(!v.image)return;const m=el('img');m.src=v.image;m.alt='';m.draggable=false;m.loading='lazy';m.decoding='async';c.after(m);c.hidden=true;c.style.display='none'}
 // silent looping clips: loaded when the reader gets close, played only while on screen. Until one is ready the whale picture stays
 const loops=[];function loop(v,c,from,to){if(!v.loop)return;const m=el('video');m.muted=m.loop=m.playsInline=true;m.preload='none';m.src=v.loop;m.tabIndex=-1;m.setAttribute('aria-hidden','true');m.style.display='none';c.after(m);
   m.addEventListener('loadeddata',()=>{m.style.display='';c.hidden=true;c.style.display='none'},{once:true});loops.push({m,from,to})}
@@ -104,14 +105,14 @@ function dom(p,t,dt){loopTick(p);document.body.classList.toggle('tone-dark',p>3.
 }
 
 // ---------- 3D
-let R;try{R=new THREE.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'})}catch(e){R=null}
+let R;try{if(navigator.deviceMemory&&navigator.deviceMemory<1)throw 0;R=new THREE.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'})}catch(e){R=null}
 if(!R){document.body.classList.add('nogl')}
 const V3=(...a)=>new THREE.Vector3(...a),C=h=>new THREE.Color(h);
-let api=null;
-function init3D(){
+let api=null;const breathe=()=>new Promise(r=>setTimeout(r,16));
+async function init3D(){
   R.autoClear=false;R.debug.checkShaderErrors=!!SITE.debug;
   const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(30,1,.1,80);cam.position.z=14;
-  const whale=makeWhale(),U=whale.U,sea=makeOcean(),life=makeLife(),pt=makeParticles(innerWidth<760?300:520),jelly=makeJelly();
+  const whale=makeWhale(),U=whale.U;await breathe();const sea=makeOcean(),life=makeLife(),pt=makeParticles(innerWidth<760?300:520);await breathe();const jelly=makeJelly();
   const krill=makeShoal(150,'#d9e9ee','#2f6f8f'),amb=makeShoal(34,'#c9e2ec','#1c5478'),gold=makeShoal(130,'#ffcf87','#ff7a56'),glow=makeShoal(170,'#8ffff4','#3ed6d0',1);
   const prey=[null,krill,jelly,gold,glow,null];
   scene.add(life.grp,sea.mesh,whale.grp,pt.mesh,jelly.mesh,krill.mesh,amb.mesh,gold.mesh,glow.mesh);
@@ -160,7 +161,7 @@ function init3D(){
     // small companion fish keep one size, so the growth reads as growth
     const av=ss(.55,1,p)*(1-ss(2.5,2.75,p));amb.mesh.visible=av>.01;if(av>.01){amb.U.uTime.value=t;amb.U.uStream.value=1;amb.U.uDir.value=-1;amb.U.uA.value=av;amb.U.uR.value=VW*(mob?.2:.115);amb.U.uSize.value=(mob?.2:.24);amb.U.uC.value.set((mob?.1:.44)*VW/2,(mob?.13:-.64)*VH/2,-1);amb.U.uWater.value.copy(water);amb.U.uFog.value=.3}
     // sea animals that carry the service names
-    const lv=p>5.45&&!!swimKey;life.grp.visible=lv;if(lv){life.S.uWater.value.copy(water);life.S.uTop.value.copy(sea.U.uTop.value);const px=VH/H;swim.A.forEach((a,n)=>{const {m,U:u,pts}=life.list[n];m.visible=a.k>.01&&!!a.L;if(!m.visible)return;
+    const lv=p>5.45&&!!swimKey&&lifeOn;life.grp.visible=lv;if(lv){life.S.uWater.value.copy(water);life.S.uTop.value.copy(sea.U.uTop.value);const px=VH/H;swim.A.forEach((a,n)=>{if(!life.list[n])return;const {m,U:u,pts}=life.list[n];m.visible=a.k>.01&&!!a.L;if(!m.visible)return;
       const z=a.z,f=(14-z)/14,sx=a.x+a.ox,sy=a.y-a.hh+a.ch/2;m.position.set((sx-W/2)*px*f,(H/2-sy)*px*f,z);m.scale.setScalar(a.L*px);
       // lean towards the camera, then heading, climb and the roll into a turn
       m.quaternion.setFromAxisAngle(AX,a.t+.04*Math.sin(t*.5+a.ph)).multiply(qq.setFromAxisAngle(AY,-Math.atan2(a.u[2],a.u[0]))).multiply(qq.setFromAxisAngle(AZ,a.up?.08*Math.sin(t*.7+a.ph):clamp(-Math.asin(a.u[1]),-.6,.6))).multiply(qq.setFromAxisAngle(AX,clamp(a.turn*(a.up?.1:.55),-.6,.6)));
@@ -193,7 +194,11 @@ function init3D(){
   function over(x,y,out){if(Math.hypot(spin.x,spin.y)>.12)return overTurned(x,y,out);if(out)out.ext=0;inv.copy(whale.grp.matrixWorld).invert();o3.set(0,0,14).applyMatrix4(inv);d3.set((x/W-.5)*VW,(.5-y/H)*VH,0).applyMatrix4(inv).sub(o3);const k=-o3.z/d3.z,lx=o3.x+d3.x*k,ly=o3.y+d3.y*k,s=clamp((5-lx)/LEN),dx=Math.max(lx-5,-4.4-lx,0),up=lx>3.1&&lx<4.7?.75:.05,dy=Math.max(ly-backAt(s)-up,bellyAt(s)-.05-ly);
     if(out){out.z=h3.set(clamp(lx,-4.4,5),clamp(ly,-3,2),0).applyMatrix4(whale.grp.matrixWorld).z;out.sc=whale.grp.scale.x;out.fin=lx>-.8&&lx<3.4&&ly<bellyAt(s)&&ly>-4.4}
     const b=dx>0?Math.hypot(dx,Math.max(dy,0)):dy;return out&&out.fin&&out.wide?Math.min(b,.3):b}
-  size();return {draw,take,size,over,balls,whale:whale.grp};
+  // graphics code is prepared in the background where the phone allows it, and nothing is drawn until it is ready
+  let lifeOn=false;const ready=()=>R.compileAsync?Promise.race([R.compileAsync(scene,cam).catch(()=>{}),new Promise(r=>setTimeout(r,15000))]):Promise.resolve();
+  size();await breathe();await ready();
+  const todo=[...life.todo,...whale.dress,()=>{ready().then(()=>{lifeOn=true;force=true})}];
+  size();return {todo,draw,take,size,over,balls,whale:whale.grp};
 }
 const takes=[{yaw:PI+.4,w:.85,pal:4,pitch:.12},{yaw:PI+.72,w:2.2,x:1.0,y:.0,pal:4,ph:1},{yaw:-.5,w:2.3,x:1.35,y:-.12,pal:4,ph:2,pitch:.3},{yaw:-.55,w:1.35,x:-.25,y:.05,jaw:.95,pal:4,ph:3},{yaw:-PI/2-.45,w:1.5,x:.15,y:0,pal:4,ph:.5}];
 const filmCv=$$('#film canvas');
@@ -204,13 +209,16 @@ const phoneCv=$$('.phone canvas');const once=[];$$('.phone canvas').forEach((c,i
 function resize(){const oh=H,ow=W;W=stage.clientWidth;H=stage.clientHeight;mob=W<=820||W<H*.9;document.body.classList.toggle('mob',mob);if(!api||ow!==W||oh!==H){if(!api||ow!==W)pr=Math.min(devicePixelRatio||1,mob?1.75:1.6,Math.sqrt(3.4e6/(W*H)));api&&api.size()}layRing();force=true}
 let sp=null,last=0,t=4,slow=0,cnt=0,fi=0,lastC=-1;
 if(R)api=null;
-setTheme(root.dataset.theme);resize();if(R){api=init3D()}
+setTheme(root.dataset.theme);resize();
+// the words and a picture of the whale come first. The live whale is built after they are on screen, and fades in
+if(R)requestAnimationFrame(()=>setTimeout(()=>init3D().then(a=>{api=a;force=true;last=performance.now();document.body.classList.add('live')}).catch(()=>document.body.classList.add('nogl')),60));
 addEventListener('resize',resize);mq.addEventListener('change',()=>{still=mq.matches;document.body.classList.toggle('still',still);sp=null;force=true});document.body.classList.toggle('still',still);
 if(R)cv.addEventListener('webglcontextlost',e=>{e.preventDefault();document.body.classList.add('nogl');api=null});
 function frame(now){requestAnimationFrame(frame);const raw=(now-last)/1000;last=now;const dt=Math.min(.05,raw||.016);ringTick(dt);
   document.body.classList.toggle('past-hero',scrollY>60);document.body.classList.toggle('past-story',scrollY>span()+stage.offsetHeight*.6);
   if(document.hidden)return;
-  if(api&&once.length){const [c,o]=once.shift();api.take(c,o);force=true}
+  if(api&&api.todo.length)api.todo.shift()();
+  else if(api&&once.length&&(still||rawP()>1.2)){const [c,o]=once.shift();api.take(c,o);force=true}
   if(scrollY>story.offsetTop+story.offsetHeight+50&&!force){for(const l of loops)if(!l.m.paused)l.m.pause();return}
   const target=rawP();
   if(still){const c=Math.round(target);if(c&&c!==LAST&&(spin.x||spin.y))spin.reset();if((c===0||c===LAST)&&spin.dirty&&api&&!force){spin.dirty=false;api.draw(c,4,0,0);return}if(c===lastC&&!force)return;lastC=c;force=false;if(api){filmCv.forEach((f,i)=>api.take(f,takes[i%5]));api.draw(c,4,0,0)}dom(c,4);if(api&&c===LAST)api.draw(c,4,0,0);stage.classList.remove('cut');void stage.offsetWidth;stage.classList.add('cut');return}

@@ -43,9 +43,11 @@ class B{constructor(){this.p=[];this.a=[];this.b=[];this.c=[];this.col=[];this.i
     g.setIndex(this.i);g.computeVertexNormals();weld(g);return g}}
 function weld(g){ // average normals at coincident verts of same part
   const p=g.attributes.position,n=g.attributes.normal,a=g.attributes.aA,b=g.attributes.aB,m=new Map();
-  const key=i=>[p.getX(i),p.getY(i),p.getZ(i)].map(v=>Math.round(v*2e3)).join()+'|'+a.getW(i)+'|'+((a.getX(i)<HINGE&&a.getW(i)==0)?b.getX(i):0);
-  for(let i=0;i<p.count;i++){const k=key(i),q=m.get(k)||[0,0,0];q[0]+=n.getX(i);q[1]+=n.getY(i);q[2]+=n.getZ(i);m.set(k,q)}
-  for(let i=0;i<p.count;i++){const q=m.get(key(i)),l=Math.hypot(...q)||1;n.setXYZ(i,q[0]/l,q[1]/l,q[2]/l)}}
+  // number keys and one lookup per vertex: this used to be the slowest part of loading on a phone
+  const N=p.count,P=p.array,Q=n.array,id=new Int32Array(N),sum=[],q=v=>Math.round(v*2e3)+16384;
+  for(let i=0;i<N;i++){const w=a.getW(i),k=w*1000+((a.getX(i)<HINGE&&w==0)?b.getX(i):0);let u=m.get(k);if(!u)m.set(k,u=new Map());const h=q(P[i*3])+q(P[i*3+1])*32768+q(P[i*3+2])*1073741824;let g=u.get(h);if(g===undefined){g=sum.length;u.set(h,g);sum.push(0,0,0)}
+    id[i]=g;sum[g]+=Q[i*3];sum[g+1]+=Q[i*3+1];sum[g+2]+=Q[i*3+2]}
+  for(let i=0;i<N;i++){const g=id[i],x=sum[g],y=sum[g+1],z=sum[g+2],l=Math.sqrt(x*x+y*y+z*z)||1;Q[i*3]=x/l;Q[i*3+1]=y/l;Q[i*3+2]=z/l}}
 const rnd=(s=>()=>(s=(s*16807)%2147483647)/2147483647)(4242);
 
 export function buildWhale(){
@@ -102,9 +104,11 @@ export function buildWhale(){
     const s=(5-(x0+x))/LEN; return [[x0+x,top(1)-.12+th*f+.03*a,z*side],[s,v,a,3],[f,0]]},side*f<0?false:true);
   return g.geo();
 }
-export function buildDecor(){
-  const g=new B(),GOLD=[1,.72,.26],SAND=[.95,.84,.65],CORAL=[1,.3,.22],AQ=[.1,.8,.78],PEARL=[.95,.93,.9];
+// the crown, pearls and stars, as a list of small jobs so no single one holds up the page
+export function decorJobs(){
+  const jobs=[],job=f=>jobs.push(()=>{const g=new B();f(g);return g.geo()});const GOLD=[1,.72,.26],SAND=[.95,.84,.65],CORAL=[1,.3,.22],AQ=[.1,.8,.78],PEARL=[.95,.93,.9];
   // crown
+  job(g=>{
   const cs=.135,cx=X(cs),cy=top(cs)-.1,R=.42,H=.62,tilt=-.17;
   const tr=(x,y,z)=>{const c=Math.cos(tilt),s=Math.sin(tilt);return [cx+x*c-y*s,cy+x*s+y*c,z]};
   const C=[cx,cy,0];
@@ -113,21 +117,22 @@ export function buildDecor(){
   for(const h of [.03,.2]) g.grid(60,8,(u,v)=>{const t=u*2*Math.PI,q=v*2*Math.PI,r=R*1.02+.035*Math.cos(q);return [tr(r*Math.cos(t),h+.035*Math.sin(q),r*Math.sin(t)),[cs,0,0,9],[0,0],C,GOLD]});
   for(let i=0;i<7;i++){const t=i/7*2*Math.PI;g.sphere(tr(R*1.25*Math.cos(t),H+.03,R*1.25*Math.sin(t)),.065,[cs,0,0,9],[0,0],PEARL,8);
     g.sphere(tr(R*1.08*Math.cos(t),.33,R*1.08*Math.sin(t)),.062,[cs,0,1,9],[0,0],i%2?CORAL:AQ,8,[1,1.3,1]);}
+  });
   // pearl strands and gold collars around the body
-  const strand=(s,r,n,col,sag=0,a0=0,a1=Math.PI)=>{for(const side of [1,-1])for(let i=0;i<=n;i++){const phi=lerp(a0,a1,i/n),low=phi>Math.PI/2,sx=s+sag*Math.sin(phi),p=ring(sx,phi,low);
-    const k=1.03;g.sphere([p[0],p[1]*1+(p[1]-mid(sx))*.03,p[2]*k*side],r,[sx,low?1:0,0,9],[low?1:0,low?(phi/Math.PI-.5)*2:0],col,7)}};
+  const strand=(s,r,n,col,sag=0,a0=0,a1=Math.PI)=>{for(const side of [1,-1])job(g=>{for(let i=0;i<=n;i++){const phi=lerp(a0,a1,i/n),low=phi>Math.PI/2,sx=s+sag*Math.sin(phi),p=ring(sx,phi,low);
+    const k=1.03;g.sphere([p[0],p[1]*1+(p[1]-mid(sx))*.03,p[2]*k*side],r,[sx,low?1:0,0,9],[low?1:0,low?(phi/Math.PI-.5)*2:0],col,7)}})};
   strand(.4,.062,24,GOLD,.03);strand(.425,.05,30,PEARL,.045);strand(.45,.062,24,GOLD,.06);
   strand(.56,.05,26,PEARL,-.03);strand(.575,.05,26,AQ,-.03);strand(.59,.05,26,PEARL,-.03);
   strand(.8,.06,12,GOLD);strand(.82,.06,12,CORAL);strand(.84,.06,11,GOLD);
   // swags between collars
-  for(const side of [1,-1])for(let k=0;k<2;k++)for(let i=1;i<18;i++){const t=i/18,s=lerp(.455,.545,t),y=lerp(.55,-.05,k)-.26*Math.sin(t*Math.PI),p=surf(s,y);g.sphere([p[0],p[1],p[2]*1.03*side],.04,[s,0,0,9],[0,0],k?SAND:PEARL,6)}
+  for(const side of [1,-1])job(g=>{for(let k=0;k<2;k++)for(let i=1;i<18;i++){const t=i/18,s=lerp(.455,.545,t),y=lerp(.55,-.05,k)-.26*Math.sin(t*Math.PI),p=surf(s,y);g.sphere([p[0],p[1],p[2]*1.03*side],.04,[s,0,0,9],[0,0],k?SAND:PEARL,6)}});
   // starfish ornaments
-  const star=(s,y,r,col,side)=>{const p=surf(s,y),q=surf(s+.01,y+.05);for(let a=0;a<5;a++)for(let k=0;k<5;k++){const t=a/5*2*Math.PI+.3,d=r*k/5;const yy=y+Math.sin(t)*d,ss2=s-Math.cos(t)*d/LEN,pp=surf(ss2,yy);g.sphere([pp[0],pp[1],pp[2]*1.01*side],r*.3*(1-k*.15),[ss2,0,0,9],[0,0],col,6)}};
-  for(const side of [1,-1]){star(.5,.62,.2,CORAL,side);star(.69,.35,.17,SAND,side);star(.33,.62,.17,AQ,side)}
+  const star=(g,s,y,r,col,side)=>{const p=surf(s,y),q=surf(s+.01,y+.05);for(let a=0;a<5;a++)for(let k=0;k<5;k++){const t=a/5*2*Math.PI+.3,d=r*k/5;const yy=y+Math.sin(t)*d,ss2=s-Math.cos(t)*d/LEN,pp=surf(ss2,yy);g.sphere([pp[0],pp[1],pp[2]*1.01*side],r*.3*(1-k*.15),[ss2,0,0,9],[0,0],col,6)}};
+  for(const side of [1,-1])for(const q of [[.5,.62,.2,CORAL],[.69,.35,.17,SAND],[.33,.62,.17,AQ]])job(g=>star(g,...q,side));
   // fin bangles (fin-local space)
-  for(const side of [1,-1])for(const [u,col] of [[.3,GOLD],[.345,PEARL],[.39,GOLD]])for(let i=0;i<26;i++){const t=i/26*2*Math.PI,ch=.7;
-    g.sphere([.33-ch/2+Math.cos(t)*(ch/2+.02),Math.sin(t)*.15,(u*3.05-.12)*side],.045,[.34,0,u,side>0?1.5:2.5],[1,0],col,6)}
-  return g.geo();
+  for(const side of [1,-1])for(const [u,col] of [[.3,GOLD],[.345,PEARL],[.39,GOLD]])job(g=>{for(let i=0;i<26;i++){const t=i/26*2*Math.PI,ch=.7;
+    g.sphere([.33-ch/2+Math.cos(t)*(ch/2+.02),Math.sin(t)*.15,(u*3.05-.12)*side],.045,[.34,0,u,side>0?1.5:2.5],[1,0],col,6)}});
+  return jobs;
 }
 
 export const NOISE=`
@@ -312,7 +317,7 @@ export function makeWhale(){
     uTime:{value:0},uFog:{value:.1},uScale:{value:1},uSun:{value:1},uWater:{value:new THREE.Color()},uKey:{value:new THREE.Color(.85,1,1.05)},uAmb:{value:new THREE.Color(.2,.42,.6)}};
   const mk=(o={},dm=0,out=0)=>new THREE.ShaderMaterial({vertexShader:VERT,fragmentShader:FRAG,uniforms:{...U,uDecorMat:{value:dm},uOutline:{value:out}},side:THREE.DoubleSide,...o});
   const g=buildWhale(),grp=new THREE.Group();
-  const body=new THREE.Mesh(g,mk());const out=new THREE.Mesh(g,mk({side:THREE.BackSide},0,.055));const dec=new THREE.Mesh(buildDecor(),mk({},1));
+  const body=new THREE.Mesh(g,mk());const out=new THREE.Mesh(g,mk({side:THREE.BackSide},0,.055));const decMat=mk({},1),dec=new THREE.Group(),pearl=new THREE.Mesh(new THREE.BufferGeometry(),decMat);dec.add(pearl);pearl.frustumCulled=false;
   for(const m of [body,out,dec]){m.frustumCulled=false;grp.add(m)}
-  return {grp,U,body,out,dec,sync(){out.visible=U.uToon.value>.01;dec.visible=U.uDecor.value>.01}};
+  return {grp,U,body,out,dec,sync(){out.visible=U.uToon.value>.01;dec.visible=U.uDecor.value>.01},dress:decorJobs().map(f=>()=>{const m=new THREE.Mesh(f(),decMat);m.frustumCulled=false;dec.add(m)})};
 }

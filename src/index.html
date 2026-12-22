@@ -21,25 +21,25 @@ document.documentElement.dataset.theme = (function () { try { return localStorag
      title, type: the two lines under a card.
      post:   link to your post on X. Clicking the card opens the post in a pop-up.
      src:    or a video file, like "videos/clip.mp4". It plays in the pop-up. If both are filled in, the X post is used.
-     image:  cover picture. Files in src/img are built into the page.
+     image:  cover picture. They live in videos/covers.
      loop:   short silent clip that plays by itself on a phone or in the film strip.
    Videos live in the "videos" folder next to index.html. Upload that folder together with index.html. */
 window.SITE = {
   email: "0xbabywhale5000@gmail.com",
   telegram: "https://t.me/Babywhale0x",
   works: [
-    { title: "Football day", type: "AI ad for YupNup", post: "", src: "videos/yupnup-football.mp4", image: "img/w-football.webp" },
-    { title: "Every P2P trade", type: "AI ad for P2P.me", post: "https://x.com/0xBabywhale5/status/2121607313773498464", src: "", image: "img/w-trade.webp" },
-    { title: "Viva dish soap", type: "AI ad concept", post: "https://x.com/0xBabywhale5/status/2130671676883136847", src: "", image: "img/w-viva.webp" },
-    { title: "Gamdom", type: "Video content", post: "https://x.com/0xBabywhale5/status/2115091508290347324", src: "", image: "img/w-gamdom.webp" },
-    { title: "Trade your take", type: "AI ad for YupNup", post: "", src: "videos/yupnup-trade-your-take.mp4", image: "img/w-promo.webp" },
-    { title: "Get paid for being right", type: "Motion design for YupNup", post: "", src: "videos/yupnup-get-paid.mp4", image: "img/w-wiggle.webp" },
-    { title: "Save in dollars, pay in naira", type: "AI ad for P2P.me", post: "https://x.com/0xBabywhale5/status/2127028692207763626", src: "", image: "img/w-dollars.webp" },
-    { title: "Trade sports on Fliq", type: "UGC video for Fliq", post: "https://x.com/0xBabywhale5/status/1992937157380415895", src: "", image: "img/w-fliq.webp" },
-    { title: "Become a merchant", type: "Motion design for P2P.me", post: "https://x.com/0xBabywhale5/status/2134949705268269069", src: "", image: "img/w-merchant.webp" },
-    { title: "Unilag campus activation", type: "Activation event for P2P.me", post: "https://x.com/0xBabywhale5/status/2090719502480597314", src: "", image: "img/w-unilag.webp" },
-    { title: "Lagos web3 hangout", type: "Event film", post: "https://x.com/0xBabywhale5/status/2104493491912872231", src: "", image: "img/w-lagos.webp" },
-    { title: "Vibes With Verse, Lagos", type: "Event hosting", post: "https://x.com/0xBabywhale5/status/2066883479078351030", src: "", image: "img/w-verse.webp" }
+    { title: "Football day", type: "AI ad for YupNup", post: "", src: "videos/yupnup-football.mp4", image: "videos/covers/football.webp" },
+    { title: "Every P2P trade", type: "AI ad for P2P.me", post: "https://x.com/0xBabywhale5/status/2121607313773498464", src: "", image: "videos/covers/trade.webp" },
+    { title: "Viva dish soap", type: "AI ad concept", post: "https://x.com/0xBabywhale5/status/2130671676883136847", src: "", image: "videos/covers/viva.webp" },
+    { title: "Gamdom", type: "Video content", post: "https://x.com/0xBabywhale5/status/2115091508290347324", src: "", image: "videos/covers/gamdom.webp" },
+    { title: "Trade your take", type: "AI ad for YupNup", post: "", src: "videos/yupnup-trade-your-take.mp4", image: "videos/covers/promo.webp" },
+    { title: "Get paid for being right", type: "Motion design for YupNup", post: "", src: "videos/yupnup-get-paid.mp4", image: "videos/covers/wiggle.webp" },
+    { title: "Save in dollars, pay in naira", type: "AI ad for P2P.me", post: "https://x.com/0xBabywhale5/status/2127028692207763626", src: "", image: "videos/covers/dollars.webp" },
+    { title: "Trade sports on Fliq", type: "UGC video for Fliq", post: "https://x.com/0xBabywhale5/status/1992937157380415895", src: "", image: "videos/covers/fliq.webp" },
+    { title: "Become a merchant", type: "Motion design for P2P.me", post: "https://x.com/0xBabywhale5/status/2134949705268269069", src: "", image: "videos/covers/merchant.webp" },
+    { title: "Unilag campus activation", type: "Activation event for P2P.me", post: "https://x.com/0xBabywhale5/status/2090719502480597314", src: "", image: "videos/covers/unilag.webp" },
+    { title: "Lagos web3 hangout", type: "Event film", post: "https://x.com/0xBabywhale5/status/2104493491912872231", src: "", image: "videos/covers/lagos.webp" },
+    { title: "Vibes With Verse, Lagos", type: "Event hosting", post: "https://x.com/0xBabywhale5/status/2066883479078351030", src: "", image: "videos/covers/verse.webp" }
   ],
   phones: [
     { type: "AI ad for P2P.me", post: "https://x.com/0xBabywhale5/status/2127028692207763626", src: "", loop: "videos/phone-p2p-dollars.mp4" },
@@ -58,7 +58,7 @@ window.SITE = {
 };
 </script>
 <style>
-/*FONTS*/
+
 /*CSS*/
 </style>
 </head>
@@ -133,7 +133,7 @@ window.SITE = {
   <article class="svc" style="--i:0"><span class="num">01</span><h3>Community growth</h3><div class="what"><p>Building a community from the first members up, and keeping it active.</p><ul><li>Content strategy</li><li>Partnerships</li><li>Campaigns</li><li>Activation events</li><li>Collaborations</li><li>Event hosting</li><li>Creator management</li><li>Consultation</li></ul></div></article>
   <article class="svc" style="--i:1"><span class="num">02</span><h3>AI video</h3><div class="what"><p>Generated scenes, characters and worlds for social feeds and ads.</p><ul><li>AI ad</li><li>AI UGC</li><li>AI talking-head video</li><li>Product explainer video</li></ul></div></article>
   <article class="svc" style="--i:2"><span class="num">03</span><h3>Video content</h3><div class="what"><p>Videos that keep your brand looking polished wherever people watch.</p><ul><li>Video editing</li><li>Short-form video</li><li>Social video</li><li>Brand content</li><li>Motion design</li></ul></div></article>
-  <article class="svc" style="--i:3"><span class="num">04</span><h3>Website</h3><div class="what"><p>Designed, built and launched, on desktop and mobile.</p><ul><li>Landing page</li><li>AI product</li><li>Business automation</li><li>Workflow setup</li></ul></div></article>
+  <article class="svc" style="--i:3"><span class="num">04</span><h3>Web development</h3><div class="what"><p>Designed, built and launched, on desktop and mobile.</p><ul><li>Websites &amp; web apps</li><li>Landing page</li><li>AI product</li><li>Business automation</li><li>Workflow setup</li></ul></div></article>
  </div>
 </section>
 
@@ -163,6 +163,7 @@ window.SITE = {
 </main>
 <footer><span>© 2026 0xbabywhale</span><a href="#story">Back to top ↑</a></footer>
 <dialog id="player" aria-label="Post"><button id="closePlayer" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button><div id="playerSlot"></div><a id="openX" class="btn" target="_blank" rel="noopener">Open on X ↗</a></dialog>
+<style>/*FONTS*/</style>
 <script>/*APP*/</script>
 </body>
 </html>

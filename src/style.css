@@ -38,8 +38,12 @@ h2{font-size:var(--h2)}
 /* ---------- whale journey ---------- */
 #story{position:relative;height:840vh;background:var(--ocean)}
 #stage{touch-action:pan-y pinch-zoom;position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:#0A4C7A}
-#sea{position:absolute;inset:0;width:100%;height:100%;display:block}
-.nogl #sea{display:none}.nogl #stage{background:#0A4C7A url(/*POSTER*/) 62% 50%/cover}
+#sea{opacity:0;transition:opacity .7s;position:absolute;inset:0;width:100%;height:100%;display:block}
+.live #sea{opacity:1}.nogl #sea{display:none}#stage{background:#0A4C7A url(/*POSTER*/) 62% 50%/cover}
+/* the picture shown until the live whale is ready: phones and light mode have their own */
+[data-theme=light] #stage{background:#cfeaf6 url(videos/covers/start-light.webp) 62% 50%/cover}
+@media (max-width:820px),(max-aspect-ratio:9/10){#stage{background:#0A4C7A url(/*POSTER-M*/) 50% 40%/cover}[data-theme=light] #stage{background:#cfeaf6 url(videos/covers/start-m-light.webp) 50% 40%/cover}}
+body:not(.live) .turn{opacity:0}
 .cut #sea,.cut .panel{animation:cut .35s}@keyframes cut{from{opacity:.25}}
 .panel{color:var(--sfg);position:absolute;inset:0;pointer-events:none;visibility:hidden;opacity:0;z-index:4}
 .panel a,.panel button{pointer-events:auto}
@@ -147,6 +151,7 @@ footer{padding:20px var(--edge);border-top:1px solid var(--line);display:flex;ju
 @media (max-height:720px){.mob .p-hero h1{font-size:min(13vw,7.6vh)}.mob .p-hero .intro{margin-top:12px}.mob .p-hero .btns{margin-top:14px}}
 @media (max-height:600px){.mob .turn{display:none}}
 /* pop-up */
+dialog:not([open]){display:none}
 dialog:has(#playerSlot video){width:min(960px,92vw)}
 #openX[hidden]{display:none}
 dialog{margin:auto;border:0;background:none;color:var(--ink);width:min(550px,92vw);max-height:92svh;overflow:visible}dialog::backdrop{background:rgba(2,14,26,.82)}dialog[open]{display:flex;flex-direction:column;align-items:center;gap:14px}
